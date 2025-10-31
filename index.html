@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prospex CRM Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f4ff;
+        --surface: rgba(255, 255, 255, 0.68);
+        --surface-strong: rgba(255, 255, 255, 0.92);
+        --text: #1f1844;
+        --muted: #7e78a3;
+        --accent: #6a6ff5;
+        --accent-soft: rgba(106, 111, 245, 0.16);
+        --success: #28c181;
+        --warning: #f7b733;
+        --danger: #fb5c74;
+        --border: rgba(152, 147, 196, 0.22);
+        --shadow: 0 28px 58px rgba(82, 70, 155, 0.18);
+        --radius-xl: 42px;
+        --radius-lg: 28px;
+        --radius-md: 18px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont,
+          'Segoe UI', sans-serif;
+        background: radial-gradient(circle at top left, #f8e8ff, transparent 58%),
+          radial-gradient(circle at 78% 18%, #dfe9ff, transparent 62%),
+          radial-gradient(circle at 18% 78%, #ffe6f2, transparent 55%),
+          var(--bg);
+        background-attachment: fixed;
+        color: var(--text);
+        min-height: 100vh;
+        padding: 48px;
+        display: flex;
+        justify-content: center;
+      }
+
+      .app {
+        width: min(1280px, 100%);
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        gap: 34px;
+      }
+
+      .top-bar {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.78));
+        backdrop-filter: blur(24px);
+        border-radius: 34px;
+        border-bottom-left-radius: 56px;
+        box-shadow: var(--shadow);
+        padding: 28px 38px;
+        position: relative;
+        z-index: 3;
+      }
+
+      .top-bar::after {
+        content: '';
+        position: absolute;
+        left: 22px;
+        bottom: -44px;
+        width: 130px;
+        height: 130px;
+        background: inherit;
+        box-shadow: var(--shadow);
+        clip-path: inset(0 44px 44px 0 round 0 0 0 65px);
+      }
+
+      .page-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .page-kicker {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .page-title {
+        font-size: 24px;
+        font-weight: 700;
+      }
+
+      .page-subtitle {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .search {
+        flex: 1;
+        max-width: 420px;
+        position: relative;
+      }
+
+      .search input {
+        width: 100%;
+        padding: 14px 16px 14px 50px;
+        border-radius: 18px;
+        border: 1px solid transparent;
+        background: rgba(255, 255, 255, 0.88);
+        box-shadow: 0 14px 30px rgba(96, 93, 137, 0.16);
+        outline: none;
+        font-size: 14px;
+        transition: border 0.3s ease;
+      }
+
+      .search input:focus {
+        border-color: rgba(106, 111, 245, 0.45);
+      }
+
+      .search svg {
+        position: absolute;
+        top: 50%;
+        left: 20px;
+        transform: translateY(-50%);
+        width: 18px;
+        height: 18px;
+        stroke: var(--muted);
+      }
+
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .top-actions button,
+      .icon-button {
+        border: none;
+        border-radius: 16px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.3s ease;
+      }
+
+      .icon-button {
+        width: 46px;
+        height: 46px;
+        padding: 0;
+        background: rgba(255, 255, 255, 0.72);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+        font-size: 18px;
+      }
+
+      .ghost {
+        padding: 12px 18px;
+        background: rgba(255, 255, 255, 0.72);
+        color: var(--accent);
+        box-shadow: 0 10px 28px rgba(109, 106, 146, 0.18);
+      }
+
+      .ghost:hover {
+        background: rgba(255, 255, 255, 0.9);
+      }
+
+      .primary {
+        padding: 12px 20px;
+        background: linear-gradient(135deg, #6a6ff5, #9f6bff);
+        color: #fff;
+        box-shadow: var(--shadow);
+      }
+
+      .primary:hover {
+        filter: brightness(1.05);
+      }
+
+      .user-pill {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 14px 6px 6px;
+        background: rgba(255, 255, 255, 0.72);
+        border-radius: 999px;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+      }
+
+      .user-pill span {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #6a6ff5, #ff9acb);
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-weight: 600;
+      }
+
+      .sidebar {
+        grid-row: 2 / span 1;
+        display: flex;
+        flex-direction: column;
+        gap: 36px;
+        padding: 112px 32px 36px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.58));
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(22px);
+        border-radius: var(--radius-xl);
+        margin-top: -46px;
+        position: relative;
+        z-index: 2;
+      }
+
+      .sidebar::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        border: 1px solid rgba(255, 255, 255, 0.58);
+        pointer-events: none;
+      }
+
+      .sidebar-top {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .logo {
+        width: 48px;
+        height: 48px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #5e77ff, #b86bff);
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-weight: 700;
+        font-size: 18px;
+      }
+
+      .brand h1 {
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .brand span {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        letter-spacing: 0.04em;
+      }
+
+      .workspace-switcher {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        background: rgba(255, 255, 255, 0.75);
+        border-radius: 16px;
+        border: none;
+        font-weight: 600;
+        color: var(--text);
+        justify-content: space-between;
+        cursor: pointer;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+      }
+
+      .workspace-bullet {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #6a6ff5, #9f6bff);
+        box-shadow: 0 0 0 3px rgba(106, 111, 245, 0.18);
+      }
+
+      .chevron {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      nav {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      nav h2 {
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+
+      .nav-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        border-radius: 16px;
+        color: var(--muted);
+        font-weight: 500;
+        text-decoration: none;
+        transition: 0.3s ease;
+      }
+
+      .nav-item:hover {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .nav-item.active {
+        background: linear-gradient(135deg, rgba(106, 111, 245, 0.94), rgba(119, 161, 255, 0.94));
+        color: #fff;
+        box-shadow: var(--shadow);
+      }
+
+      .nav-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 14px;
+        background: rgba(106, 111, 245, 0.14);
+        display: grid;
+        place-items: center;
+        color: var(--accent);
+        font-size: 18px;
+      }
+
+      .nav-item.active .nav-icon {
+        background: rgba(255, 255, 255, 0.24);
+        color: #fff;
+      }
+
+      .profile {
+        margin-top: auto;
+        padding: 22px;
+        border-radius: var(--radius-lg);
+        background: rgba(255, 255, 255, 0.7);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .profile-avatar {
+        width: 58px;
+        height: 58px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #ff9ed4, #ffc78f);
+        display: grid;
+        place-items: center;
+        font-weight: 600;
+        color: #fff;
+      }
+
+      .profile strong {
+        font-size: 15px;
+      }
+
+      .profile span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .main {
+        grid-column: 2 / span 1;
+        grid-row: 2 / span 1;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.78));
+        backdrop-filter: blur(26px);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+        padding: 56px 56px 48px;
+        display: flex;
+        flex-direction: column;
+        gap: 36px;
+        position: relative;
+      }
+
+      .main::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        pointer-events: none;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1.45fr 0.9fr;
+        gap: 26px;
+        position: relative;
+      }
+
+      .hero-card {
+        padding: 30px;
+        border-radius: var(--radius-lg);
+        background: linear-gradient(145deg, rgba(106, 111, 245, 0.12), rgba(255, 255, 255, 0.92));
+        backdrop-filter: blur(18px);
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero-card::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 82% 18%, rgba(255, 203, 236, 0.42), transparent 60%),
+          radial-gradient(circle at 12% 100%, rgba(119, 161, 255, 0.34), transparent 58%);
+        pointer-events: none;
+      }
+
+      .hero-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        position: relative;
+        z-index: 1;
+      }
+
+      .hero-header h2 {
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .hero-header p {
+        margin-top: 6px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .hero-toggle {
+        background: rgba(255, 255, 255, 0.62);
+        border-radius: 999px;
+        padding: 4px;
+        display: flex;
+        gap: 6px;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+      }
+
+      .pill-switch {
+        border: none;
+        padding: 8px 16px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+        background: transparent;
+        cursor: pointer;
+        transition: 0.3s ease;
+      }
+
+      .pill-switch.active {
+        background: var(--accent);
+        color: #fff;
+        box-shadow: var(--shadow);
+      }
+
+      .hero-body {
+        display: flex;
+        gap: 24px;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+      }
+
+      .radial-meter {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        background: conic-gradient(from 90deg, rgba(106, 111, 245, 0.9) 0deg, rgba(106, 111, 245, 0.9) 220deg, rgba(255, 255, 255, 0.35) 220deg);
+        display: grid;
+        place-items: center;
+        position: relative;
+      }
+
+      .radial-meter::before {
+        content: '';
+        position: absolute;
+        inset: 20px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+      }
+
+      .radial-meter-inner {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        z-index: 1;
+      }
+
+      .radial-meter-inner strong {
+        font-size: 28px;
+      }
+
+      .radial-meter-inner span {
+        font-size: 13px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+      }
+
+      .hero-bars {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 14px;
+        align-items: end;
+      }
+
+      .hero-bar {
+        position: relative;
+        height: 160px;
+        border-radius: 18px;
+        background: linear-gradient(180deg, rgba(172, 176, 255, 0.95), rgba(114, 120, 255, 0.45));
+        overflow: hidden;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 18px;
+      }
+
+      .hero-bar::before {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: calc(var(--value) * 1%);
+        background: linear-gradient(180deg, rgba(106, 111, 245, 0.92), rgba(106, 111, 245, 0.36));
+        border-radius: inherit;
+      }
+
+      .hero-bar span {
+        position: relative;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .hero-bar[data-focus='true']::before {
+        background: linear-gradient(180deg, rgba(255, 174, 216, 0.95), rgba(255, 182, 193, 0.45));
+      }
+
+      .hero-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .hero-stat {
+        padding: 18px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.85);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .hero-stat span {
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+
+      .hero-stat strong {
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .metric-trend {
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .metric-trend.positive {
+        color: var(--success);
+      }
+
+      .pulse-card {
+        padding: 30px;
+        border-radius: var(--radius-lg);
+        background: var(--surface-strong);
+        backdrop-filter: blur(18px);
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .pulse-chart {
+        display: flex;
+        align-items: flex-end;
+        gap: 12px;
+        height: 160px;
+      }
+
+      .pulse-day {
+        flex: 1;
+        position: relative;
+        display: flex;
+        justify-content: center;
+      }
+
+      .pulse-day::after {
+        content: attr(data-day);
+        position: absolute;
+        bottom: -22px;
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .pulse-bar {
+        width: 60%;
+        background: linear-gradient(180deg, rgba(255, 206, 166, 0.92), rgba(255, 155, 179, 0.48));
+        border-radius: 16px 16px 6px 6px;
+        display: block;
+        height: calc(var(--value) * 1%);
+      }
+
+      .pulse-day[data-focus='true'] .pulse-bar {
+        background: linear-gradient(180deg, rgba(106, 111, 245, 0.94), rgba(119, 161, 255, 0.58));
+      }
+
+      .pulse-summary {
+        list-style: none;
+        display: grid;
+        gap: 12px;
+      }
+
+      .pulse-summary li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .pulse-summary strong {
+        color: var(--text);
+        font-size: 14px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 26px;
+      }
+
+      .card {
+        grid-column: span 4;
+        padding: 28px;
+        border-radius: var(--radius-lg);
+        background: var(--surface-strong);
+        backdrop-filter: blur(18px);
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+
+      .card h3 {
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .metric {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .bar-chart,
+      .sparkline {
+        display: flex;
+        gap: 12px;
+        align-items: flex-end;
+      }
+
+      .bar {
+        flex: 1;
+        border-radius: 16px;
+        background: linear-gradient(180deg, rgba(172, 176, 255, 0.92), rgba(114, 120, 255, 0.42));
+        height: 100px;
+      }
+
+      .sparkline {
+        height: 82px;
+      }
+
+      .sparkline div {
+        flex: 1;
+        height: calc(var(--value) * 1%);
+        border-radius: 12px;
+        background: linear-gradient(180deg, rgba(255, 206, 166, 0.95), rgba(255, 155, 179, 0.45));
+      }
+
+      .list {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .list-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .badge {
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(106, 111, 245, 0.18);
+        color: var(--accent);
+        font-weight: 600;
+        font-size: 12px;
+      }
+
+      .pill {
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(40, 193, 129, 0.16);
+        color: var(--success);
+        font-weight: 600;
+        font-size: 12px;
+      }
+
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .table th,
+      .table td {
+        font-size: 13px;
+        text-align: left;
+        padding: 12px 0;
+      }
+
+      .table tbody tr + tr {
+        border-top: 1px solid var(--border);
+      }
+
+      .team {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .team-avatars {
+        display: flex;
+      }
+
+      .team-avatars span {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, rgba(111, 154, 255, 1), rgba(255, 164, 207, 1));
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 600;
+        margin-left: -10px;
+        border: 2px solid rgba(255, 255, 255, 0.85);
+      }
+
+      .team-avatars span:first-child {
+        margin-left: 0;
+      }
+
+      footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--muted);
+        font-size: 13px;
+        padding-bottom: 8px;
+      }
+
+      .filters {
+        display: flex;
+        gap: 10px;
+      }
+
+      .filters button {
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: none;
+        background: rgba(255, 255, 255, 0.8);
+        color: var(--muted);
+        font-weight: 500;
+        cursor: pointer;
+        transition: 0.3s ease;
+      }
+
+      .filters button.active {
+        background: var(--accent);
+        color: #fff;
+        box-shadow: var(--shadow);
+      }
+
+      @media (max-width: 1260px) {
+        body {
+          padding: 28px;
+        }
+
+        .app {
+          gap: 24px;
+        }
+
+        .hero {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-card,
+        .pulse-card {
+          min-height: auto;
+        }
+
+        .top-bar::after {
+          content: none;
+        }
+
+        .sidebar {
+          margin-top: 0;
+          padding-top: 48px;
+        }
+      }
+
+      @media (max-width: 1024px) {
+        .app {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto auto auto;
+        }
+
+        .top-bar,
+        .sidebar,
+        .main {
+          grid-column: 1;
+        }
+
+        .top-bar {
+          border-bottom-left-radius: 34px;
+        }
+
+        .sidebar {
+          padding: 48px 32px;
+          position: relative;
+        }
+
+        .main {
+          padding: 44px 34px;
+        }
+
+        .grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 820px) {
+        .top-bar {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .search {
+          width: 100%;
+          max-width: none;
+        }
+
+        .top-actions {
+          flex-wrap: wrap;
+          width: 100%;
+        }
+
+        .top-actions button,
+        .icon-button {
+          flex: 1;
+          justify-content: center;
+        }
+
+        .sidebar {
+          gap: 28px;
+        }
+
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 600px) {
+        body {
+          padding: 18px;
+        }
+
+        .main {
+          padding: 32px 22px;
+        }
+
+        .hero-stats {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="top-bar">
+        <div class="page-meta">
+          <span class="page-kicker">Prospex CRM</span>
+          <h1 class="page-title">Analyst Workspace</h1>
+          <p class="page-subtitle">Monitor conversion touchpoints and team output</p>
+        </div>
+        <div class="search">
+          <input type="search" placeholder="Search prospects, accounts, notes..." />
+          <svg fill="none" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.1-3.9a5.5 5.5 0 11-11 0 5.5 5.5 0 0111 0" />
+          </svg>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button" aria-label="Notifications">🔔</button>
+          <button class="icon-button" aria-label="Calendar">📅</button>
+          <button class="ghost">Share View</button>
+          <button class="primary">Add Lead</button>
+          <div class="user-pill">
+            <div class="user-avatar">DR</div>
+            <span>Darlene</span>
+          </div>
+        </div>
+      </header>
+
+      <aside class="sidebar">
+        <div class="sidebar-top">
+          <div class="brand">
+            <div class="logo">P</div>
+            <div>
+              <h1>Prospex</h1>
+              <span>Growth Playbook</span>
+            </div>
+          </div>
+          <button class="workspace-switcher">
+            <span class="workspace-bullet"></span>
+            Analysts
+            <span class="chevron">▾</span>
+          </button>
+        </div>
+        <nav>
+          <div>
+            <h2>Overview</h2>
+            <div class="nav-group">
+              <a class="nav-item active" href="#">
+                <div class="nav-icon">🏠</div>
+                Dashboard
+              </a>
+              <a class="nav-item" href="#">
+                <div class="nav-icon">📈</div>
+                Pipeline
+              </a>
+              <a class="nav-item" href="#">
+                <div class="nav-icon">🧩</div>
+                Segments
+              </a>
+            </div>
+          </div>
+          <div>
+            <h2>Engagement</h2>
+            <div class="nav-group">
+              <a class="nav-item" href="#">
+                <div class="nav-icon">✉️</div>
+                Campaigns
+              </a>
+              <a class="nav-item" href="#">
+                <div class="nav-icon">📞</div>
+                Call Lists
+              </a>
+              <a class="nav-item" href="#">
+                <div class="nav-icon">🤖</div>
+                Playbooks
+              </a>
+            </div>
+          </div>
+          <div>
+            <h2>Teams</h2>
+            <div class="nav-group">
+              <a class="nav-item" href="#">
+                <div class="nav-icon">👥</div>
+                Accounts
+              </a>
+              <a class="nav-item" href="#">
+                <div class="nav-icon">🏅</div>
+                Leaderboard
+              </a>
+            </div>
+          </div>
+        </nav>
+        <div class="profile">
+          <div class="profile-avatar">DR</div>
+          <strong>Darlene Robertson</strong>
+          <span>Head of Revenue Ops</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section class="hero">
+          <article class="hero-card overview-card">
+            <header class="hero-header">
+              <div>
+                <h2>Total overview</h2>
+                <p>Average analyst activity this week</p>
+              </div>
+              <div class="hero-toggle">
+                <button class="pill-switch active">Weekly</button>
+                <button class="pill-switch">Monthly</button>
+              </div>
+            </header>
+            <div class="hero-body">
+              <div class="radial-meter">
+                <div class="radial-meter-inner">
+                  <strong>8.2k</strong>
+                  <span>Messages</span>
+                </div>
+              </div>
+              <div class="hero-bars">
+                <div class="hero-bar" style="--value: 64;">
+                  <span>Mon</span>
+                </div>
+                <div class="hero-bar" style="--value: 82;">
+                  <span>Tue</span>
+                </div>
+                <div class="hero-bar" style="--value: 58;">
+                  <span>Wed</span>
+                </div>
+                <div class="hero-bar" style="--value: 95;" data-focus="true">
+                  <span>Thu</span>
+                </div>
+                <div class="hero-bar" style="--value: 71;">
+                  <span>Fri</span>
+                </div>
+              </div>
+            </div>
+            <div class="hero-stats">
+              <div class="hero-stat">
+                <span>Calls</span>
+                <strong>1,245</strong>
+                <small class="metric-trend positive">↑ 12%</small>
+              </div>
+              <div class="hero-stat">
+                <span>Meetings</span>
+                <strong>64</strong>
+                <small class="metric-trend positive">↑ 8</small>
+              </div>
+              <div class="hero-stat">
+                <span>Top conversations</span>
+                <strong>9</strong>
+                <small style="color: var(--muted);">Saved from segments</small>
+              </div>
+            </div>
+          </article>
+          <article class="pulse-card">
+            <div class="metric">
+              <div>
+                <h3>Engagement pulse</h3>
+                <p style="color: var(--muted); font-size: 13px;">Touches vs replies by day</p>
+              </div>
+              <span class="badge">+18%</span>
+            </div>
+            <div class="pulse-chart">
+              <div class="pulse-day" data-day="Mon">
+                <span class="pulse-bar" style="--value: 42;"></span>
+              </div>
+              <div class="pulse-day" data-day="Tue">
+                <span class="pulse-bar" style="--value: 56;"></span>
+              </div>
+              <div class="pulse-day" data-day="Wed" data-focus="true">
+                <span class="pulse-bar" style="--value: 88;"></span>
+              </div>
+              <div class="pulse-day" data-day="Thu">
+                <span class="pulse-bar" style="--value: 63;"></span>
+              </div>
+              <div class="pulse-day" data-day="Fri">
+                <span class="pulse-bar" style="--value: 74;"></span>
+              </div>
+            </div>
+            <ul class="pulse-summary">
+              <li>
+                <span>Best response</span>
+                <strong>Wed • 32%</strong>
+              </li>
+              <li>
+                <span>Fastest follow-up</span>
+                <strong>2h 11m</strong>
+              </li>
+              <li>
+                <span>Goal coverage</span>
+                <strong>92%</strong>
+              </li>
+            </ul>
+          </article>
+        </section>
+
+        <section class="grid">
+          <article class="card lead-source-card" style="grid-column: span 5;">
+            <div class="metric">
+              <h3>Lead sources</h3>
+              <div class="filters">
+                <button class="active">Weekly</button>
+                <button>Monthly</button>
+                <button>Quarterly</button>
+              </div>
+            </div>
+            <div class="bar-chart">
+              <div class="bar" style="height: 65%;"></div>
+              <div class="bar" style="height: 82%;"></div>
+              <div class="bar" style="height: 58%;"></div>
+              <div class="bar" style="height: 74%;"></div>
+              <div class="bar" style="height: 92%;"></div>
+            </div>
+            <footer>
+              <span>Top source: LinkedIn Ads • 38% of new leads</span>
+              <span class="metric-trend positive">↑ 6.8%</span>
+            </footer>
+          </article>
+
+          <article class="card next-segments" style="grid-column: span 3;">
+            <div class="metric">
+              <h3>Saved segments</h3>
+              <span class="badge">Focus</span>
+            </div>
+            <div class="list">
+              <div class="list-item">
+                <div>
+                  <strong>High intent • B2B SaaS</strong>
+                  <p style="color: var(--muted); font-size: 13px;">455 accounts • last synced 1h ago</p>
+                </div>
+                <span class="pill">New</span>
+              </div>
+              <div class="list-item">
+                <div>
+                  <strong>New registrations (30d)</strong>
+                  <p style="color: var(--muted); font-size: 13px;">455 records • conversion 22%</p>
+                </div>
+                <span class="pill" style="background: rgba(247, 183, 51, 0.18); color: var(--warning);">Hot</span>
+              </div>
+              <div class="list-item">
+                <div>
+                  <strong>At-risk contracts</strong>
+                  <p style="color: var(--muted); font-size: 13px;">76 accounts • flagged by health</p>
+                </div>
+                <span class="pill" style="background: rgba(251, 92, 116, 0.18); color: var(--danger);">Alert</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" style="grid-column: span 4;">
+            <div class="metric">
+              <h3>Engagement trends</h3>
+              <span class="metric-trend positive">↑ 18%</span>
+            </div>
+            <div class="sparkline">
+              <div style="--value: 28;"></div>
+              <div style="--value: 45;"></div>
+              <div style="--value: 52;"></div>
+              <div style="--value: 38;"></div>
+              <div style="--value: 70;"></div>
+              <div style="--value: 65;"></div>
+              <div style="--value: 82;"></div>
+            </div>
+            <footer>
+              <span>Sequenced emails vs. replies</span>
+              <span class="badge">Best practice</span>
+            </footer>
+          </article>
+
+          <article class="card" style="grid-column: span 6;">
+            <div class="metric">
+              <h3>Top opportunities</h3>
+              <span class="badge">Hot</span>
+            </div>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Account</th>
+                  <th>Stage</th>
+                  <th>Owner</th>
+                  <th>Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Stratos Analytics</td>
+                  <td>Negotiation</td>
+                  <td>
+                    <div class="team">
+                      <div class="team-avatars">
+                        <span>DR</span>
+                      </div>
+                      Darlene
+                    </div>
+                  </td>
+                  <td>$68,400</td>
+                </tr>
+                <tr>
+                  <td>GreenCore Energy</td>
+                  <td>Demo Scheduled</td>
+                  <td>
+                    <div class="team">
+                      <div class="team-avatars">
+                        <span>WB</span>
+                        <span>KC</span>
+                      </div>
+                      Team SDR
+                    </div>
+                  </td>
+                  <td>$41,250</td>
+                </tr>
+                <tr>
+                  <td>Nova Logistics</td>
+                  <td>Proposal Sent</td>
+                  <td>
+                    <div class="team">
+                      <div class="team-avatars">
+                        <span>AL</span>
+                      </div>
+                      Alex
+                    </div>
+                  </td>
+                  <td>$28,950</td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="card" style="grid-column: span 6;">
+            <div class="metric">
+              <h3>Team performance</h3>
+              <span class="metric-trend positive">↑ 9%</span>
+            </div>
+            <div class="list">
+              <div class="list-item">
+                <div>
+                  <strong>Andrea Walton</strong>
+                  <p style="color: var(--muted); font-size: 13px;">8 meetings booked • 4 deals won</p>
+                </div>
+                <span class="badge">Champion</span>
+              </div>
+              <div class="list-item">
+                <div>
+                  <strong>Kristin Watson</strong>
+                  <p style="color: var(--muted); font-size: 13px;">6 meetings booked • 3 deals won</p>
+                </div>
+                <span class="badge" style="background: rgba(247, 183, 51, 0.18); color: var(--warning);">Rising</span>
+              </div>
+              <div class="list-item">
+                <div>
+                  <strong>Jerome Bell</strong>
+                  <p style="color: var(--muted); font-size: 13px;">5 meetings booked • 2 deals won</p>
+                </div>
+                <span class="badge" style="background: rgba(40, 193, 129, 0.2); color: var(--success);">On Track</span>
+              </div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
